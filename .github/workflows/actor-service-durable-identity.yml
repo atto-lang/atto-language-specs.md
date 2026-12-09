@@ -1,0 +1,29 @@
+name: Actor service durable identity abstract model
+on:
+  pull_request:
+    paths:
+      - 'verification/actor-service-durable-identity.mjs'
+      - '.github/workflows/actor-service-durable-identity.yml'
+  push:
+    branches:
+      - 'formal/actor-service-durable-identity-20261209'
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Exact candidate and model replay
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          git hash-object verification/actor-service-durable-identity.mjs
+          node verification/actor-service-durable-identity.mjs
+          node verification/actor-service-fencing.mjs
