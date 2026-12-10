@@ -1,0 +1,29 @@
+name: Actor service fencing abstract model
+on:
+  pull_request:
+    paths:
+      - 'verification/actor-service-fencing.mjs'
+      - '.github/workflows/actor-service-fencing-model.yml'
+  push:
+    branches:
+      - 'formal/actor-service-fencing-model-20261209'
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Exact candidate and bounded model
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          node --version
+          git hash-object verification/actor-service-fencing.mjs
+          node verification/actor-service-fencing.mjs
